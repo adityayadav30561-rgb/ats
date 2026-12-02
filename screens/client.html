@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAVRO ATS</title><link rel="stylesheet" href="../assets/css/erp.css"><link rel="stylesheet" href="../assets/css/ats.css"></head>
+<body>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ats.js"></script>
+<script>
+(function () {
+  var D = AD;
+  var c = D.client(A.q('id') || 'C-014'), reqs = D.by(D.reqs, 1, c[0]), ids = reqs.map(function (r) { return r[0]; });
+  var apps = D.apps.filter(function (a) { return ids.indexOf(a[2]) >= 0 && a[7]; });
+  var comms = D.comms.filter(function (m) { return ids.indexOf(m[5]) >= 0 && m[1] === 'Client'; });
+  A.page({
+    code: 'ATS 5', title: c[1], no: c[0], chip: [c[9]], crumb: 'Client detail', meta: 'Account manager ' + c[8] + ' · ' + c[10],
+    actions: [{ label: 'Edit client', on: 'client' }, { label: 'Log communication', on: 'comm', ctx: { party: 'Client' } }, { label: 'New requirement', href: 'requirement-new.html?client=' + c[0], pri: 1 }],
+    body: '<section class="panel">' + A.summary([['Open requirements', reqs.filter(function (r) { return r[14] === 'Open'; }).length], ['Positions open', reqs.filter(function (r) { return r[14] === 'Open'; }).reduce(function (n, r) { return n + r[4] - r[5]; }, 0)], ['Profiles submitted', apps.length], ['Awaiting feedback', apps.filter(function (a) { return !a[8]; }).length], ['Joined', apps.filter(function (a) { return a[3] === 'Joined'; }).length], ['Avg feedback time', (apps.filter(function (a) { return a[8]; }).reduce(function (n, a) { return n + D.days(a[7], a[8]); }, 0) / Math.max(1, apps.filter(function (a) { return a[8]; }).length)).toFixed(1) + ' days', 1]]) + '</section>' +
+      A.tabs([
+        { t: 'Overview', html: '<div class="row2" style="padding:10px;flex:1">' + A.panel('Company', A.kv([['Code', c[0]], ['Type', c[2]], ['Industry', c[3]], ['City', c[4]], ['GSTIN', c[2] === 'Internal' ? D.org.gstin : '29AACCN' + c[0].slice(2) + '1Z' + c[0].slice(-1)], '-', ['Account manager', c[8], 1], ['Commercials', c[10]], ['Replacement guarantee', '90 days'], ['Status', c[9]]])) + A.panel('Primary contact', A.kv([['SPOC', c[5]], ['Phone', c[6]], ['Email', c[7]], '-', ['Feedback SLA', '7 days · then auto-closed'], ['Preferred channel', 'Email + call']])) + '</div>' },
+        { t: 'Contacts', n: 3, html: A.grid({ cols: [{ h: 'Name' }, { h: 'Role' }, { h: 'Phone', mono: 1 }, { h: 'Email' }, { h: 'Involved in' }], rows: [[c[5].split(' · ')[0], c[5].split(' · ')[1], c[6], c[7], 'Requirements · feedback'], ['Arun Prakash', 'Interview panel', '+91 98450 11220', 'arun.p@client.example', 'L1 technical'], ['Deepa Nair', 'Interview panel', '+91 98450 11221', 'deepa.n@client.example', 'L2 technical']] }) },
+        { t: 'Requirements', n: reqs.length, html: A.grid({ cols: [{ h: 'Requirement', html: 1 }, { h: 'Title' }, { h: 'Type' }, { h: 'Positions', num: 1 }, { h: 'Filled', num: 1 }, { h: 'Received' }, { h: 'Target' }, { h: 'Status', html: 1 }], rows: reqs, href: function (r) { return 'requirement.html?id=' + r[0]; }, map: function (r) { return [A.reqLink(r[0]), r[2], r[3], r[4], r[5], D.date(r[15]), D.date(r[16]), A.dot(r[14])]; } }) },
+        { t: 'Submissions', n: apps.length, html: A.grid({ cols: [{ h: 'Candidate', html: 1 }, { h: 'Requirement', html: 1 }, { h: 'Submitted' }, { h: 'Feedback on' }, { h: 'Days', html: 1 }, { h: 'Current status', html: 1 }, { h: 'Recruiter' }], rows: apps, map: function (a) { var s = D.subStatus(a); return [A.candLink(a[1]), A.reqLink(a[2]), D.date(a[7]), D.date(a[8]), A.daysCell(s.d), A.dot(a[8] ? a[4] : s.s), a[5]]; } }) },
+        { t: 'Agreements & rates', html: A.grid({ cols: [{ h: 'Document' }, { h: 'Valid from' }, { h: 'Valid to' }, { h: 'Terms' }, { h: 'File' }], rows: [['Master service agreement', '01-Apr-2026', '31-Mar-2027', c[10], 'MSA_' + c[0] + '.pdf'], ['Rate card · contract staffing', '01-Apr-2026', '31-Mar-2027', 'Bill rate by skill band · 30 days', 'RateCard_' + c[0] + '.pdf'], ['NDA', '01-Apr-2026', '—', 'Mutual', 'NDA_' + c[0] + '.pdf']] }) },
+        { t: 'Communication', n: comms.length, html: '<div class="cl">' + comms.map(function (m) { return '<div class="msgc client"><div class="mh"><b>Told client · ' + A.esc(m[2]) + '</b><span>' + A.esc(m[3]) + '</span><span>' + D.date(m[0].slice(0, 10)) + ' ' + m[0].slice(11) + '</span><span>by ' + A.esc(m[7]) + '</span></div>' + A.esc(m[6]) + '</div>'; }).join('') + '</div>' }
+      ])
+  });
+})();
+</script>
+</body>
+</html>

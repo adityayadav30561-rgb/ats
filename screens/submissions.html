@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAVRO ATS</title><link rel="stylesheet" href="../assets/css/erp.css"><link rel="stylesheet" href="../assets/css/ats.css"></head>
+<body>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ats.js"></script>
+<script>
+(function () {
+  var D = AD;
+  var subs = D.apps.filter(function (a) { return a[7]; }).sort(function (x, y) { return x[7] < y[7] ? 1 : -1; });
+  var st = function (a) { var s = D.subStatus(a); return a[8] ? (a[3] === 'Rejected' && /^Client/.test(a[4]) ? a[4].split(' · ')[0] : /On Hold/.test(a[4]) ? 'On Hold' : 'Client Shortlisted') : s.s; };
+  var pend = subs.filter(function (a) { return !a[8]; });
+  A.page({
+    code: 'ATS 12', title: 'Submissions tracker', meta: 'Reminder to the client on day ' + D.rules.remindDays + ' · no response in ' + D.rules.autoCloseDays + ' days closes the submission (reason: client side)',
+    actions: [{ label: 'Send day-5 reminders', on: function () { A.msg('Reminder sent to Ramesh Iyer for Ananya Rao · logged as told client', 'ok'); } }, { label: 'Update client feedback', on: 'feedback', ctx: { app: 'APP-1044' } }, { label: 'Submit profiles', on: 'submit', pri: 1 }],
+    body: '<section class="panel">' + A.summary([['Submitted this month', subs.filter(function (a) { return a[7] >= '2026-11-01'; }).length], ['Feedback pending', pend.filter(function (a) { return D.subStatus(a).d < D.rules.remindDays; }).length], ['Reminder due (day 5–6)', pend.filter(function (a) { var d = D.subStatus(a).d; return d >= 5 && d < 7; }).length], ['Auto-closed · no response', pend.filter(function (a) { return D.subStatus(a).d >= 7; }).length], ['Client shortlisted', subs.filter(function (a) { return a[8] && a[3] !== 'Rejected' && !/Hold/.test(a[4]); }).length], ['Shortlist rate', Math.round(subs.filter(function (a) { return a[8] && a[3] !== 'Rejected' && !/Hold/.test(a[4]); }).length / subs.length * 100) + '%', 1]]) + '</section>' +
+      '<section class="panel fill">' + A.listBar({ ph: 'Candidate, requirement, client', filters: [{ l: 'Client', opts: D.clients.map(function (c) { return c[1]; }) }, { l: 'Feedback', opts: ['Feedback Pending', 'Reminder due', 'Closed · no response', 'Client Shortlisted', 'Client Rejected', 'On Hold'] }, { l: 'Recruiter', opts: D.recruiters }] }) +
+      A.grid({ cols: [{ h: 'Candidate', html: 1 }, { h: 'Requirement', w: '110px', html: 1 }, { h: 'Title' }, { h: 'Client' }, { h: 'Recruiter', w: '86px' }, { h: 'Source', w: '84px' }, { h: 'Submitted', w: '100px' }, { h: 'Feedback on', w: '100px' }, { h: 'Days', w: '56px', html: 1 }, { h: 'Auto-close on', w: '106px' }, { h: 'Client feedback', w: '170px', html: 1 }, { h: '', w: '110px', html: 1 }],
+        rows: subs, rowClass: function (a) { return !a[8] && D.subStatus(a).d >= 7 ? 'bad' : ''; },
+        map: function (a) { var s = D.subStatus(a), r = D.req(a[2]); return [A.candLink(a[1]), A.reqLink(a[2]), r[2], A.clientName(r[1]), a[5], D.cand(a[1])[11], D.date(a[7]), D.date(a[8]), A.daysCell(s.d), a[8] ? '—' : D.date(new Date(new Date(a[7]).getTime() + 7 * 864e5).toISOString().slice(0, 10)), A.dot(st(a)), a[8] ? '' : A.btn('Feedback', 'feedback', { app: a[0] })]; } }) + '</section>',
+    after: function () { A.bindList({ filters: [{ col: 3 }, { col: 10 }, { col: 4 }], count: function (v) { return v.length + ' submissions'; } }); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAVRO ATS</title><link rel="stylesheet" href="../assets/css/erp.css"><link rel="stylesheet" href="../assets/css/ats.css"></head>
+<body>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ats.js"></script>
+<script>
+(function () {
+  var D = AD;
+  var stageOf = function (c) { var a = D.appsOf(c[0]); return a.length ? a[a.length - 1][3] : 'In database'; };
+  A.page({
+    code: 'ATS 9', title: 'Candidate database', meta: 'Sourced by and source kept on every candidate · duplicates checked on phone, email and PAN',
+    actions: [{ label: 'Add to requirement', on: 'match' }, { label: 'Email selected', on: function () { var n = document.querySelectorAll('tbody input:checked').length; A.msg(n ? n + ' candidates · email template opened' : 'Select candidates first', n ? 'ok' : 'err'); } }, { label: 'Add candidate', href: 'candidate-new.html', pri: 1 }],
+    body: '<section class="panel fill">' + A.listBar({ ph: 'Name, skill, company, phone — or Java AND AWS', filters: [{ l: 'Source', opts: D.sources }, { l: 'Sourced by', opts: D.recruiters }, { l: 'Engagement', opts: ['Permanent', 'Freelance'] }, { l: 'Notice', opts: ['Immediate', '15 days', '30 days', '45 days', '60 days', '90 days'] }] }) +
+      A.grid({ select: 1, cols: [{ h: 'Candidate', w: '150px', html: 1 }, { h: 'ID', w: '104px', mono: 1 }, { h: 'Skills' }, { h: 'Exp', w: '58px', num: 1 }, { h: 'City', w: '90px' }, { h: 'Current', w: '90px' }, { h: 'Expected', w: '100px' }, { h: 'Notice', w: '86px' }, { h: 'Source', w: '90px' }, { h: 'Sourced by', w: '90px' }, { h: 'Engagement', w: '96px' }, { h: 'Latest stage', w: '130px', html: 1 }, { h: '', w: '70px', html: 1 }],
+        rows: D.cands, href: function (c) { return 'candidate.html?id=' + c[0]; },
+        map: function (c) { var fl = c[13] === 'Freelance'; return [A.candLink(c[0]), c[0], c[10], c[5], c[4], c[7] ? '₹' + D.lpa(c[7]) : 'Freelancer', fl ? '₹' + D.inr(c[8]) + (c[8] > 10000 ? '/mo' : '/hr') : '₹' + D.lpa(c[8]), c[9], c[11], c[12], c[13], A.dot(stageOf(c)), '<a href="#" data-modal="preview" data-ctx=\'{"cand":"' + c[0] + '"}\'>Preview</a>']; } }) + '</section>',
+    after: function () { A.bindList({ filters: [{ col: 9 }, { col: 10 }, { col: 11 }, { col: 8 }], count: function (v) { return v.length + ' of ' + D.cands.length + ' candidates'; } }); }
+  });
+})();
+</script>
+</body>
+</html>

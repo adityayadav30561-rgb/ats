@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAVRO ATS</title><link rel="stylesheet" href="../assets/css/erp.css"><link rel="stylesheet" href="../assets/css/ats.css"></head>
+<body>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ats.js"></script>
+<script>
+(function () {
+  var D = AD;
+  var open = D.reqs.filter(function (r) { return r[14] === 'Open'; });
+  var reach = function (i) { return D.apps.filter(function (a) { var k = D.stages.indexOf(a[3]); return k >= i || (a[3] === 'Rejected' && i <= 2); }).length; };
+  var subTot = D.apps.filter(function (a) { return a[7]; }).length;
+  var holds = D.offers.filter(function (o) { return /hold/i.test(o[4]); });
+  var rec = D.recruiters.map(function (n) {
+    var m = D.apps.filter(function (a) { return a[5] === n; });
+    var s = m.filter(function (a) { return a[7]; }).length, iv = m.filter(function (a) { return ['Interview', 'Selected', 'Offered', 'Joined'].indexOf(a[3]) >= 0; }).length;
+    return [n, D.cands.filter(function (c) { return c[12] === n; }).length, s, iv, m.filter(function (a) { return a[3] === 'Offered'; }).length, m.filter(function (a) { return a[3] === 'Joined'; }).length, s ? Math.round(iv / s * 100) + '%' : '—'];
+  });
+  var src = D.sources.map(function (s) { return [s, D.cands.filter(function (c) { return c[11] === s; }).length]; }).filter(function (s) { return s[1]; });
+  var age = [['0–7 days', 0], ['8–15 days', 0], ['16–30 days', 0], ['30+ days', 0]];
+  open.forEach(function (r) { var d = D.days(r[15]); age[d <= 7 ? 0 : d <= 15 ? 1 : d <= 30 ? 2 : 3][1]++; });
+  var billing = D.placements.reduce(function (n, p) { return n + (p[8] === 'hour' ? p[6] * 168 : p[6]); }, 0);
+  A.page({
+    code: 'ATS 3', scroll: 1, title: 'Management dashboard', user: 'Kavita', role: 'Delivery Head', meta: 'All recruiters · internal and client hiring · permanent and freelance · as at ' + D.date(D.today),
+    actions: [{ label: 'Reports', href: 'reports.html' }, { label: 'New requirement', href: 'requirement-new.html', pri: 1 }],
+    body: '<section class="panel"><div class="scan"><label>View</label><span class="seg" id="sg1"><button class="on">All hiring</button><button>Client</button><button>Internal</button></span><span class="seg" id="sg2"><button class="on">All</button><button>Permanent</button><button>Freelance</button></span><label>Period</label><select class="flt"><option>This month</option><option>Last 30 days</option><option>This quarter</option></select><span class="exp">' + open.length + ' open requirements · ' + open.reduce(function (n, r) { return n + r[4] - r[5]; }, 0) + ' positions to fill</span></div>' +
+      A.summary([['Open positions', open.reduce(function (n, r) { return n + r[4] - r[5]; }, 0)], ['Submissions', subTot], ['Interviews', D.interviews.length], ['Offers out', D.offers.filter(function (o) { return /accepted|hold/i.test(o[8]); }).length], ['Joined this month', D.apps.filter(function (a) { return a[3] === 'Joined' && a[6] >= '2026-11-01'; }).length], ['BGV / onboarding on hold', holds.length], ['Freelancers billing', D.placements.length + ' · ₹' + D.inr(billing / 1e5, 1) + ' L/mo', 1]]) + '</section>' +
+      '<section class="panel"><div class="sec">Pipeline funnel <span class="n">all requirements</span></div><dl class="funnel">' + D.stages.map(function (s, i) { var n = reach(i), p = reach(Math.max(0, i - 1)); return '<div><dt>' + s + '</dt><dd>' + n + (i ? '<small>' + (p ? Math.round(n / p * 100) : 0) + '%</small>' : '') + '</dd></div>'; }).join('') + '</dl></section>' +
+      '<div class="dash">' +
+      A.panel('Recruiter leaderboard', '<div class="body">' + A.grid({ fit: 1, cols: [{ h: 'Recruiter' }, { h: 'Sourced', num: 1 }, { h: 'Submitted', num: 1 }, { h: 'Interviews', num: 1 }, { h: 'Offers', num: 1 }, { h: 'Joined', num: 1 }, { h: 'Sub → interview', num: 1 }], rows: rec }) + '</div>', { cls: 'span2' }) +
+      A.panel('Candidate source', A.bars(src)) +
+      A.panel('Client-wise status', '<div class="body">' + A.grid({ fit: 1, cols: [{ h: 'Client', html: 1 }, { h: 'Open reqs', num: 1 }, { h: 'Submitted', num: 1 }, { h: 'Awaiting feedback', num: 1 }, { h: 'Joined', num: 1 }, { h: 'Status', w: '90px', html: 1 }],
+        rows: D.clients, href: function (c) { return 'client.html?id=' + c[0]; }, map: function (c) { var rs = D.by(D.reqs, 1, c[0]).map(function (r) { return r[0]; }), ap = D.apps.filter(function (a) { return rs.indexOf(a[2]) >= 0; }); return [A.link(c[1], 'client.html?id=' + c[0]), D.reqs.filter(function (r) { return r[1] === c[0] && r[14] === 'Open'; }).length, ap.filter(function (a) { return a[7]; }).length, ap.filter(function (a) { return a[7] && !a[8]; }).length, ap.filter(function (a) { return a[3] === 'Joined'; }).length, A.dot(c[9])]; } }) + '</div>', { cls: 'span2' }) +
+      A.panel('Requirement ageing', A.bars(age.map(function (a, i) { return [a[0], a[1], a[1], ['ok', '', 'warn', 'err'][i]]; }))) +
+      A.panel('Onboarding on hold · client BGV', '<div class="body"><ul class="list">' + holds.map(function (o) { var a = D.app(o[0]); return '<li><span class="sp">' + A.candLink(a[1]) + ' · ' + A.esc(A.clientName(D.req(a[2])[1])) + '<br><em>Selected · offer ' + D.date(o[2]) + ' · BGV since ' + D.date(o[5]) + ' · expected ' + D.date(o[6]) + '</em></span>' + A.pill(D.days(o[5]) + ' days', 'warn') + '</li>'; }).join('') + '</ul></div>', { n: holds.length }) +
+      A.panel('Closures by reason side', A.bars([['Closed won', 4, 4, 'ok'], ['Client side', 3, 3, 'warn'], ['Candidate side', 2, 2, 'err'], ['MAVRO side', 0, 0]])) +
+      A.panel('Freelancers & POs', '<div class="body"><ul class="list">' + D.pos.map(function (p) { return '<li><span class="mono sp">' + p[0] + '</span><em>' + A.esc(A.clientName(p[1])) + (p[5] ? ' · ends ' + D.dateShort(p[5]) : '') + '</em>' + A.pill(p[8]) + '</li>'; }).join('') + '</ul></div>', { right: '<a href="placements.html?tab=client">Open</a>' }) +
+      '</div>',
+    after: function () { document.querySelectorAll('.seg').forEach(function (s) { s.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { s.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); A.msg('Filtered · ' + b.textContent, 'info'); }); }); }); }
+  });
+})();
+</script>
+</body>
+</html>

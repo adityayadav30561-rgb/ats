@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAVRO ATS</title><link rel="stylesheet" href="../assets/css/erp.css"><link rel="stylesheet" href="../assets/css/ats.css"></head>
+<body>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ats.js"></script>
+<script>
+(function () {
+  var D = AD;
+  var days = ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'], hrs = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+  var NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var row = function (i) { var a = D.app(i[1]); return { i: i, a: a, c: D.cand(a[1]), r: D.req(a[2]) }; };
+  var cal = '<div class="cal"><div class="ch"></div>' + days.map(function (d, k) { return '<div class="ch' + (d === D.today ? ' today' : '') + '">' + NAMES[k] + ' ' + D.dateShort(d) + '</div>'; }).join('') +
+    hrs.map(function (h) { return '<div class="hr">' + h + '</div>' + days.map(function (d) { return '<div class="cell">' + D.interviews.filter(function (i) { return i[3] === d && i[4].slice(0, 2) === h.slice(0, 2); }).map(function (i) { var x = row(i); return '<div class="ev ' + A.tone(i[7] === 'Interview Pending' ? 'Confirmed' : i[7]) + '" data-modal="istatus" data-ctx=\'{"int":"' + i[0] + '"}\'><b>' + i[4] + ' ' + A.esc(x.c[1]) + '</b><br>' + A.esc(i[2] + ' · ' + A.clientName(x.r[1]).split(' ')[0]) + '</div>'; }).join('') + '</div>'; }).join(''); }).join('') + '</div>';
+  var list = A.grid({ cols: [{ h: 'Interview', w: '90px', mono: 1 }, { h: 'Date', w: '100px' }, { h: 'Time', w: '60px', mono: 1 }, { h: 'Candidate', html: 1 }, { h: 'Client' }, { h: 'Round' }, { h: 'Mode' }, { h: 'Panel' }, { h: 'Candidate', w: '96px', html: 1 }, { h: 'Panel', w: '90px', html: 1 }, { h: 'Status', w: '170px', html: 1 }, { h: '', w: '90px', html: 1 }],
+    rows: D.interviews.slice().sort(function (x, y) { return x[3] < y[3] ? 1 : -1; }), map: function (i) { var x = row(i); return [i[0], D.date(i[3]), i[4], A.candLink(x.c[0]), A.clientName(x.r[1]), i[2], i[5], i[6], A.dot(i[8]), A.dot(i[9]), A.dot(i[7]), A.btn('Update', 'istatus', { int: i[0] })]; } });
+  var line = D.interviews.filter(function (i) { return i[3] >= D.today && /Pending|Rescheduled/.test(i[7]); });
+  A.page({
+    code: 'ATS 13', title: 'Interviews', crumb: 'Interviews · calendar and line-up', meta: 'Candidate and panel confirmed before every slot · follow-up the day before and 2 hours before',
+    actions: [{ label: 'Update status', on: 'istatus' }, { label: 'Schedule interview', on: 'schedule', pri: 1 }],
+    body: '<section class="panel">' + A.summary([['This week', D.interviews.filter(function (i) { return i[3] >= days[0] && i[3] <= days[5]; }).length], ['Line-up ahead', line.length], ['Waiting confirmation', line.filter(function (i) { return i[8] !== 'Yes' || i[9] !== 'Yes'; }).length], ['Completed', D.by(D.interviews, 7, 'Interview Completed').length], ['No-shows', D.interviews.filter(function (i) { return /No-Show/.test(i[7]); }).length + ' · 1 candidate · 1 panel'], ['Rescheduled', D.by(D.interviews, 7, 'Rescheduled').length, 1]]) + '</section>' +
+      A.tabs([{ t: 'Week · 30-Nov to 05-Dec', html: cal }, { t: 'Line-up & confirmation', n: line.length, html: A.grid({ cols: [{ h: 'When' }, { h: 'Candidate', html: 1 }, { h: 'Round' }, { h: 'Panel' }, { h: 'Candidate confirmed', html: 1 }, { h: 'Panel confirmed', html: 1 }, { h: 'Day-before follow-up', html: 1 }, { h: '2 h reminder', html: 1 }], rows: line, map: function (i) { var x = row(i); return [D.date(i[3]) + ' ' + i[4], A.candLink(x.c[0]), i[2], i[6], A.dot(i[8]), A.dot(i[9]), A.dot(i[3] === '2026-12-03' ? 'Done' : 'Pending'), A.dot('Pending')]; } }) }, { t: 'All interviews', n: D.interviews.length, html: list }])
+  });
+})();
+</script>
+</body>
+</html>

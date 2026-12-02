@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAVRO ATS</title><link rel="stylesheet" href="../assets/css/erp.css"><link rel="stylesheet" href="../assets/css/ats.css"></head>
+<body>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ats.js"></script>
+<script>
+(function () {
+  var D = AD;
+  var c = D.cand(A.q('id') || 'CAN-26-0412'), apps = D.appsOf(c[0]), a = apps[apps.length - 1] || null, r = a ? D.req(a[2]) : null;
+  var ints = D.interviews.filter(function (i) { return apps.some(function (x) { return x[0] === i[1]; }); });
+  var offs = D.offers.filter(function (o) { return apps.some(function (x) { return x[0] === o[0]; }); });
+  var comms = D.comms.filter(function (m) { return m[4] === c[0]; });
+  var tl = c[0] === 'CAN-26-0412' ? D.timeline : [[c[14] + ' 10:00', 'Added from ' + c[11] + ' · resume parsed', c[12]]].concat(apps.filter(function (x) { return x[7]; }).map(function (x) { return [x[7] + ' 16:00', 'Submitted to ' + A.clientName(D.req(x[2])[1]) + ' on ' + x[2], x[5]]; }), apps.map(function (x) { return [x[6] + ' 12:00', x[3] + ' · ' + x[4], x[5]]; }));
+  var at = a ? Math.max(0, D.stages.indexOf(a[3])) : 0, fl = c[13] === 'Freelance';
+  var ctx = { cand: c[0], app: a ? a[0] : 'APP-1041' };
+  A.page({
+    code: 'ATS 11', title: 'Candidate', no: c[0], chip: a ? [a[3] === 'Rejected' ? a[4].split(' · ')[0] : a[3]] : ['In database', 'draft'], flow: D.stages, at: a && a[3] !== 'Rejected' ? at : -1, crumb: 'Candidate profile', ctx: ctx,
+    meta: 'Sourced by ' + c[12] + ' · source ' + c[11] + ' · added ' + D.date(c[14]),
+    actions: [{ label: 'Log communication', on: 'comm', ctx: ctx }, { label: 'Client feedback', on: 'feedback', ctx: ctx }, { label: 'Schedule interview', on: 'schedule', ctx: ctx }, { label: 'Final decision', on: 'decision', ctx: ctx, pri: 1 }],
+    body: '<section class="panel"><div class="phead"><div class="av">' + A.initials(c[1]) + '</div><div><h2>' + A.esc(c[1]) + ' <span class="pill">' + c[13] + '</span></h2><div class="sub">' + A.esc(c[10]) + ' · ' + c[5] + ' yrs · ' + A.esc(c[6]) + ' · ' + A.esc(c[4]) + '</div>' +
+      '<div class="facts"><span><em>Current</em>' + (c[7] ? '₹' + D.lpa(c[7]) : 'Freelancer') + '</span><span><em>Expected</em>' + (fl ? '₹' + D.inr(c[8]) + (c[8] > 10000 ? ' / month' : ' / hour') : '₹' + D.lpa(c[8])) + '</span><span><em>Notice</em>' + c[9] + '</span><span><em>Phone</em>' + c[2] + '</span><span><em>Email</em>' + c[3] + '</span><span><em>Source</em>' + c[11] + '</span><span><em>Sourced by</em><b>' + c[12] + '</b></span></div></div>' +
+      '<div style="text-align:right">' + (r ? '<div class="muted" style="font-size:12px">Current requirement</div>' + A.reqLink(r[0]) + ' · ' + A.esc(r[2]) + '<br><span class="muted">' + A.esc(A.clientName(r[1])) + '</span>' : '') + '</div></div></section>' +
+      A.tabs([
+        { t: 'Overview', html: '<div class="row2" style="padding:10px;flex:1;--cols:3">' + A.panel('Screening', A.kv([['Interest', 'Interested'], ['Availability', 'Weekdays'], ['Notice', c[9]], ['Offer in hand', 'No'], ['Communication', 'Good'], ['Technical fit', '4 / 5'], '-', ['Screened by', c[12]], ['Screened on', D.date(c[14])]])) + A.panel('Engagement', A.kv([['Type', c[13]], ['Current CTC', c[7] ? '₹' + D.inr(c[7]) : '—'], ['Expected', fl ? '₹' + D.inr(c[8]) : '₹' + D.inr(c[8])], ['Hike asked', c[7] ? Math.round((c[8] / c[7] - 1) * 100) + '%' : '—'], ['Relocation', 'Not needed'], ['Consent to share', 'Yes · recorded']])) +
+          A.panel('Next steps', '<ul class="list">' + (ints.filter(function (i) { return i[7] === 'Interview Pending' || i[7] === 'Rescheduled'; }).map(function (i) { return '<li><span class="sp">' + i[2] + ' · ' + D.date(i[3]) + ' ' + i[4] + '<br><em>' + i[5] + ' · ' + i[6] + '</em></span>' + A.pill('Confirmed') + '</li>'; }).join('') || '<li class="muted">No interview pending</li>') + '<li><span class="sp">Follow up before interview</span>' + A.pill('Today') + '</li></ul>') + '</div>' },
+        { t: 'Resume', html: '<div class="resume"><h2 style="margin:0;font-size:18px">' + A.esc(c[1]) + '</h2><p class="muted">' + A.esc(c[4] + ' · ' + c[2] + ' · ' + c[3]) + '</p><h3>Summary</h3><p>' + c[5] + ' years with ' + A.esc(c[10]) + '. Currently with ' + A.esc(c[6]) + '.</p><h3>Skills</h3><p>' + A.esc(c[10]) + '</p><h3>Files</h3><p><a href="../PDF/CandidateProfile_CAN-26-0412.pdf" target="_blank">MAVRO candidate profile (PDF)</a> · ' + A.esc(c[1].replace(' ', '_')) + '_resume.pdf</p></div>' },
+        { t: 'Applications', n: apps.length, html: A.grid({ cols: [{ h: 'Application', mono: 1 }, { h: 'Requirement', html: 1 }, { h: 'Client' }, { h: 'Stage' }, { h: 'Status', html: 1 }, { h: 'Recruiter' }, { h: 'Submitted' }, { h: 'Updated' }], rows: apps, map: function (x) { return [x[0], A.reqLink(x[2], 1), A.clientName(D.req(x[2])[1]), x[3], A.dot(x[4]), x[5], D.date(x[7]), D.date(x[6])]; } }) },
+        { t: 'Interviews', n: ints.length, html: A.grid({ cols: [{ h: 'Interview', mono: 1 }, { h: 'Round' }, { h: 'Date' }, { h: 'Time', mono: 1 }, { h: 'Mode' }, { h: 'Panel' }, { h: 'Candidate ok', html: 1 }, { h: 'Panel ok', html: 1 }, { h: 'Status', html: 1 }, { h: '', html: 1 }], rows: ints, map: function (i) { return [i[0], i[2], D.date(i[3]), i[4], i[5], i[6], A.dot(i[8]), A.dot(i[9]), A.dot(i[7]), A.btn('Update', 'istatus', { int: i[0] })]; } }) },
+        { t: 'Offers', n: offs.length, html: offs.length ? A.grid({ cols: [{ h: 'Offered', num: 1 }, { h: 'Released' }, { h: 'DOJ' }, { h: 'BGV', html: 1 }, { h: 'Joining', html: 1 }, { h: 'Note', wrap: 1 }], rows: offs, map: function (o) { return [o[1] > 10000 ? '₹' + D.inr(o[1]) : '₹' + D.inr(o[1]) + '/hr', D.date(o[2]), D.date(o[3]), A.dot(o[4]), A.dot(o[8]), o[9]]; } }) : '<div class="hint" style="margin-top:14px">No offer yet · after the final decision use Create offer.</div><div style="padding:0 16px">' + A.btn('Create offer', 'offer', ctx) + '</div>' },
+        { t: 'Documents & BGV', html: A.grid({ cols: [{ h: 'Document' }, { h: 'Status', html: 1 }, { h: 'Received' }, { h: 'Note' }], rows: [['Resume', A.dot('Received'), D.date(c[14]), 'Parsed'], ['PAN card', A.dot('Received'), '12-Nov-2026', ''], ['Last 3 payslips', A.dot('Pending'), '—', 'Needed for offer'], ['Relieving letter', A.dot('Pending'), '—', 'After joining'], ['BGV consent form', A.dot('Pending'), '—', 'Client vendor sends link']] }) + '<div style="padding:10px 16px">' + A.btn('BGV / onboarding', 'bgv', ctx) + '</div>' },
+        { t: 'Communication', n: comms.length, html: '<div class="cl">' + (comms.map(function (m) { return '<div class="msgc ' + (m[1] === 'Client' ? 'client' : 'cand') + '"><div class="mh"><b>Told ' + m[1].toLowerCase() + ' · ' + A.esc(m[2]) + '</b><span>' + m[3] + '</span><span>' + D.date(m[0].slice(0, 10)) + ' ' + m[0].slice(11) + '</span><span>by ' + m[7] + '</span></div>' + A.esc(m[6]) + '</div>'; }).join('') || '<div class="muted">Nothing logged yet</div>') + '</div>' },
+        { t: 'Timeline', n: tl.length, html: '<ul class="tl">' + tl.slice().reverse().map(function (t) { return '<li><time>' + D.date(t[0].slice(0, 10)) + ' ' + t[0].slice(11) + ' · ' + t[2] + '</time>' + A.esc(t[1]) + '</li>'; }).join('') + '</ul>' }
+      ])
+  });
+})();
+</script>
+</body>
+</html>

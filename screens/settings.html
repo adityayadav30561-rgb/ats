@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAVRO ATS</title><link rel="stylesheet" href="../assets/css/erp.css"><link rel="stylesheet" href="../assets/css/ats.css"></head>
+<body>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ats.js"></script>
+<script>
+(function () {
+  var D = AD;
+  A.page({
+    code: 'ATS 19', title: 'Settings', meta: 'Masters used across the ATS · changes apply to every screen and report',
+    actions: [{ label: 'Add user', on: function () { A.msg('Invite sent', 'ok'); } }, { label: 'Save', pri: 1, on: function () { A.msg('Settings saved', 'ok'); } }],
+    body: A.tabs([
+      { t: 'Users & roles', n: D.users.length, html: A.grid({ cols: [{ h: 'User' }, { h: 'Role' }, { h: 'Email' }, { h: 'Sees' }, { h: 'Can' }, { h: 'Status', html: 1 }], rows: D.users, map: function (u) { var r = u[2]; return [u[1], r, u[3], r === 'Recruiter' ? 'Own requirements and candidates' : r === 'Team Lead' ? 'Team requirements' : 'Everything', r === 'Recruiter' ? 'Source, screen, submit, schedule, log' : r === 'Team Lead' ? '+ assign, reopen, approve timesheets' : r === 'Delivery Head' ? '+ clients, commercials, reports' : '+ users, masters, integrations', A.dot('Active')]; } }) },
+      { t: 'Pipeline & statuses', html: '<div class="row2" style="padding:10px;--cols:3">' + [['Pipeline stages', D.stages], ['Client feedback', D.clientFeedback], ['Interview status', D.interviewStatus], ['Final decision', D.finalDecision], ['Joining status', D.joinStatus], ['BGV status', ['Initiated', 'In progress', 'On hold', 'Clear', 'Discrepancy']]].map(function (g) { return A.panel(g[0], '<ul class="list">' + g[1].map(function (s, i) { return '<li><span class="mono muted">' + (i + 1) + '</span><span class="sp">' + A.dot(s) + '</span></li>'; }).join('') + '</ul>', { n: g[1].length }); }).join('') + '</div>' },
+      { t: 'Closure reasons', n: D.closure.length, html: A.grid({ cols: [{ h: 'Code', w: '80px', mono: 1 }, { h: 'Reason' }, { h: 'Side', html: 1 }, { h: 'Closes requirement' }], rows: D.closure, map: function (r) { return [r[0], r[1], A.pill(r[2], r[2] === 'Closed won' ? 'ok' : r[2] === 'Client side' ? 'warn' : r[2] === 'Candidate side' ? 'err' : 'draft'), /CR-01|CR-02|CR-03|CR-04/.test(r[0]) ? 'Yes' : 'No · candidate only']; } }) },
+      { t: 'Sources', n: D.sources.length, html: A.grid({ cols: [{ h: 'Source' }, { h: 'Type' }, { h: 'Cost' }, { h: 'Active', html: 1 }], rows: D.sources, map: function (s) { return [s, /Naukri|Indeed|LinkedIn/.test(s) ? 'Job portal' : s === 'Referral' ? 'Employee / network referral' : s === 'Vendor' ? 'Sub-vendor' : 'Own', s === 'Naukri' ? 'Annual subscription' : s === 'LinkedIn' ? 'Recruiter seat × 3' : '—', A.dot('Active')]; } }) },
+      { t: 'Rules & SLAs', html: A.form([{ l: 'Client feedback reminder (days)', type: 'num', v: D.rules.remindDays }, { l: 'Auto-close submission after (days)', type: 'num', v: D.rules.autoCloseDays }, { l: 'Auto-close reason', opts: D.closure.map(function (r) { return r[1]; }), v: 'No client response in 7 days' }, { l: 'Notify', opts: ['Recruiter', 'Recruiter + Team Lead'], v: 'Recruiter + Team Lead' }, { l: 'Interview reminder', opts: ['Day before + 2 h before', 'Day before', '2 h before'], v: 'Day before + 2 h before' }, { l: 'PO renewal alert (days)', type: 'num', v: 30 }, { l: 'Duplicate check on', type: 'check', opts: ['Phone', 'Email', 'PAN', 'Name + company'], v: ['Phone', 'Email', 'PAN'], w: 2 }, { l: 'Candidate ownership', opts: ['60 days per client', '90 days per client'], v: '90 days per client' }, { l: 'Hide contact on client profile', opts: ['Yes', 'No'], v: 'Yes' }], 4) },
+      { t: 'Templates', html: A.grid({ cols: [{ h: 'Template' }, { h: 'Channel' }, { h: 'Used on' }, { h: 'Subject / first line' }], rows: [['Profile submission', 'Email', 'Submit to client', 'Profile for {job} ({req}) · feedback within 7 days'], ['Day-5 feedback reminder', 'Email', 'Submissions tracker', 'Reminder: feedback pending on {candidate}'], ['Interview invite', 'Email + WhatsApp', 'Schedule interview', '{round} with {client} on {date} {time}'], ['Interview reminder', 'WhatsApp', 'Line-up', 'Reminder: your interview at {time} today'], ['Offer shared', 'Email', 'Offer', 'Offer from {client} · {ctc} · DOJ {doj}'], ['BGV hold update', 'WhatsApp', 'BGV / onboarding', 'Your joining date moves after BGV clears'], ['Timesheet due', 'Email', 'Timesheets', 'Submit {month} timesheet for {client}']] }) },
+      { t: 'Integrations', html: A.grid({ cols: [{ h: 'Integration' }, { h: 'Used for' }, { h: 'Status', html: 1 }], rows: [['Naukri RMS', 'Post jobs · import applies', A.dot('Active')], ['LinkedIn Jobs', 'Post jobs · import applies', A.dot('Active')], ['Google Workspace', 'Sign-in · calendar invites · email', A.dot('Active')], ['WhatsApp Business', 'Candidate reminders', A.dot('Pending')], ['Resume parser', 'Parse PDF / DOCX resumes', A.dot('Active')], ['Accounting export', 'Invoices from approved timesheets', A.dot('Pending')]] }) }
+    ])
+  });
+})();
+</script>
+</body>
+</html>

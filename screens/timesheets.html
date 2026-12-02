@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAVRO ATS</title><link rel="stylesheet" href="../assets/css/erp.css"><link rel="stylesheet" href="../assets/css/ats.css"></head>
+<body>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ats.js"></script>
+<script>
+(function () {
+  var D = AD;
+  var cur = 'TS-26-1104', ts = D.one(D.timesheets, cur), p = D.one(D.placements, ts[1]);
+  var tot = D.tsWeek.reduce(function (n, d) { return n + d[1]; }, 0);
+  var rows = D.timesheets.map(function (t) { var pl = D.one(D.placements, t[1]); return [t, pl]; });
+  A.page({
+    code: 'ATS 16', title: 'Timesheets', meta: 'Freelancers fill time against the PO · client approves · approved timesheets go to invoicing',
+    actions: [{ label: 'Approve selected', on: function () { A.confirm('Approve timesheet', 'Approve TS-26-1102 · Lata Reddy · Nov-2026 · 160 hours on behalf of Kiran Reddy (approval mail attached)?', function () { A.msg('TS-26-1102 approved · ready for invoicing', 'ok'); }); } }, { label: 'Reject', on: function () { A.msg('Select a submitted timesheet to reject', 'warn'); } }, { label: 'Add timesheet', on: 'timesheet', pri: 1 }],
+    body: '<div class="split">' +
+      '<section class="panel" style="display:flex;flex-direction:column">' + A.listBar({ ph: 'Freelancer, client, period', filters: [{ l: 'Status', opts: ['Draft', 'Submitted', 'Approved', 'Invoiced'] }, { l: 'Period', opts: ['Nov-2026', 'Oct-2026'] }] }) +
+        A.grid({ select: 1, cols: [{ h: 'Timesheet', w: '100px', mono: 1 }, { h: 'Freelancer', html: 1 }, { h: 'Client' }, { h: 'Period', w: '84px' }, { h: 'Units', num: 1 }, { h: 'Amount', num: 1 }, { h: 'Submitted', w: '96px' }, { h: 'Approved by' }, { h: 'Status', w: '104px', html: 1 }],
+          rows: rows, rowClass: function (r) { return r[0][0] === cur ? 'cur' : ''; }, map: function (r) { var t = r[0], pl = r[1]; return [t[0], A.candLink(pl[1]), A.clientName(pl[3]), t[2], t[3] + (pl[8] === 'hour' ? ' h' : ' d'), '₹' + D.inr(pl[8] === 'hour' ? t[3] * pl[6] : t[3] * pl[6] / 21), D.date(t[5]), t[6] || '—', A.dot(t[4])]; } }) + '</section>' +
+      '<section class="panel" style="display:flex;flex-direction:column;min-height:0"><div class="sec">' + cur + ' · ' + A.esc(D.cand(p[1])[1]) + ' <span class="n">' + ts[2] + '</span><span class="sp"></span>' + A.chip(ts[4]) + '</div>' +
+        A.kv([['Client', A.clientName(p[3])], ['PO', p[9]], ['Bill rate', '₹' + D.inr(p[6]) + ' / hour'], ['Approver', 'Kiran Reddy']]) +
+        A.grid({ fit: 1, cols: [{ h: 'Day', w: '110px' }, { h: 'Hours', w: '70px', num: 1 }, { h: 'Work done' }], rows: D.tsWeek, map: function (d) { return [d[0], d[1] ? d[1].toFixed(1) : '—', d[2]]; }, tot: ['Total', tot.toFixed(1), '₹' + D.inr(tot * p[6]) + ' billable'] }) + '</section></div>',
+    after: function () { A.bindList({ filters: [{ col: 8 }, { col: 3 }], count: function (v) { return v.length + ' timesheets'; } }); }
+  });
+})();
+</script>
+</body>
+</html>

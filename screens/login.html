@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in · MAVRO ATS</title><link rel="stylesheet" href="../assets/css/erp.css"><link rel="stylesheet" href="../assets/css/ats.css"></head>
+<body style="overflow:auto">
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ats.js"></script>
+<div class="login">
+  <section class="art">
+    <span class="brand"><b>M</b>MAVRO <small style="color:#c7d2fe">ATS</small></span>
+    <div>
+      <h2>One tracker for every requirement, internal or client, permanent or freelance.</h2>
+      <p>From the client's requirement to the candidate's joining day: who sourced whom, what was told to the client and the candidate, and every date in between.</p>
+      <ol><li>Requirement received</li><li>Job posting &amp; sourcing</li><li>Screening &amp; submission</li><li>Client shortlisting</li><li>Interview line-up</li><li>Interview status</li><li>Selected · offer · BGV</li><li>Joining &amp; closure</li></ol>
+    </div>
+    <p style="font-size:12px">MAVRO · Staffing &amp; Recruitment · Gurugram</p>
+  </section>
+  <section class="card">
+    <h1>Sign in</h1>
+    <div class="muted">Use your MAVRO work account</div>
+    <div class="form">
+      <div class="f"><label class="req" for="em">Work email</label><input id="em" value="shikha@mavro.app"></div>
+      <div class="f"><label class="req" for="pw">Password</label><input id="pw" type="password" value="prototype"></div>
+      <div class="f"><label>Sign in as (prototype)</label><div class="roles" id="roles"></div></div>
+    </div>
+    <div class="row" style="margin-top:12px"><label><input type="checkbox" checked style="accent-color:var(--md-indigo-d)"> Keep me signed in</label><a href="#" id="fp">Forgot password?</a></div>
+    <button class="btn pri" id="go" type="button">Sign in</button>
+    <div class="or">or</div>
+    <button class="btn sso" type="button" id="sso">Continue with Google Workspace</button>
+    <p class="muted" id="m" style="font-size:12.5px;min-height:18px;margin-top:12px"></p>
+  </section>
+</div>
+<script>
+(function () {
+  var D = AD, sel = D.users[0];
+  var R = document.getElementById('roles');
+  R.innerHTML = D.users.map(function (u, i) { return '<button type="button" data-i="' + i + '"' + (i === 0 ? ' class="on"' : '') + '>' + u[1] + ' · ' + u[2].replace('Administrator', 'Admin') + '</button>'; }).join('');
+  R.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { R.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); sel = D.users[+b.dataset.i]; document.getElementById('em').value = sel[3]; }); });
+  function go() {
+    if (!/^[^@\s]+@mavro\.app$/.test(document.getElementById('em').value)) { document.getElementById('m').innerHTML = '<span style="color:var(--err)">Use your @mavro.app email</span>'; return; }
+    A.setUser(sel[1], sel[2]);
+    location.href = /Head|Admin/.test(sel[2]) ? 'management-dashboard.html' : 'recruiter-dashboard.html';
+  }
+  document.getElementById('go').addEventListener('click', go);
+  document.getElementById('sso').addEventListener('click', go);
+  document.getElementById('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') { go(); } });
+  document.getElementById('fp').addEventListener('click', function (e) { e.preventDefault(); document.getElementById('m').textContent = 'Reset link sent to ' + document.getElementById('em').value; });
+})();
+</script>
+</body>
+</html>

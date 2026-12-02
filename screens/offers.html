@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAVRO ATS</title><link rel="stylesheet" href="../assets/css/erp.css"><link rel="stylesheet" href="../assets/css/ats.css"></head>
+<body>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ats.js"></script>
+<script>
+(function () {
+  var D = AD;
+  var row = function (o) { var a = D.app(o[0]); return { o: o, a: a, c: D.cand(a[1]), r: D.req(a[2]) }; };
+  var hold = D.offers.filter(function (o) { return /hold|progress/i.test(o[4]); });
+  A.page({
+    code: 'ATS 14', title: 'Offers, BGV & joinings', meta: 'Selected → offer → BGV → joining · every date kept · onboarding held by client BGV stays visible until it clears',
+    actions: [{ label: 'BGV / onboarding', on: 'bgv' }, { label: 'Joining & closure', on: 'closure' }, { label: 'Create offer', on: 'offer', pri: 1 }],
+    body: '<section class="panel">' + A.summary([['Offers released', D.offers.length], ['Accepted', D.offers.filter(function (o) { return /accepted|Joined|hold/i.test(o[8]); }).length], ['Onboarding on hold · BGV', D.offers.filter(function (o) { return /hold/i.test(o[4]); }).length], ['Joining this month', D.offers.filter(function (o) { return o[3] >= '2026-12-01' && o[3] <= '2026-12-31'; }).length], ['Declined / did not join', D.offers.filter(function (o) { return /Declined|Did Not/.test(o[8]); }).length], ['Offer → join', Math.round(D.offers.filter(function (o) { return o[8] === 'Joined'; }).length / D.offers.length * 100) + '%', 1]]) + '</section>' +
+      A.tabs([
+        { t: 'Offers', n: D.offers.length, html: A.grid({ cols: [{ h: 'Candidate', html: 1 }, { h: 'Client' }, { h: 'Requirement', html: 1 }, { h: 'Type', w: '90px' }, { h: 'Offered', num: 1 }, { h: 'Released', w: '100px' }, { h: 'Expected DOJ', w: '104px' }, { h: 'BGV', html: 1 }, { h: 'Joining status', html: 1 }, { h: 'Recruiter', w: '86px' }], rows: D.offers, map: function (o) { var x = row(o); return [A.candLink(x.c[0]), A.clientName(x.r[1]), A.reqLink(x.r[0]), x.r[3], o[1] > 10000 ? '₹' + D.inr(o[1]) : '₹' + D.inr(o[1]) + '/hr', D.date(o[2]), D.date(o[3]), A.dot(o[4]), A.dot(o[8]), x.a[5]]; } }) },
+        { t: 'BGV & onboarding hold', n: hold.length, html: '<div class="hint warn" style="margin-top:12px">Interview ok and candidate ok, but onboarding waits on the client\'s background verification. Dates drive the follow-ups.</div>' + A.grid({ cols: [{ h: 'Candidate', html: 1 }, { h: 'Client' }, { h: 'Selected / offer', w: '110px' }, { h: 'BGV by', w: '100px' }, { h: 'BGV start', w: '100px' }, { h: 'Expected', w: '100px' }, { h: 'Days in BGV', w: '96px', html: 1 }, { h: 'Planned DOJ', w: '104px' }, { h: 'Status', html: 1 }, { h: 'Note', wrap: 1 }, { h: '', w: '80px', html: 1 }], rows: hold, map: function (o) { var x = row(o); return [A.candLink(x.c[0]), A.clientName(x.r[1]), D.date(o[2]), x.r[1] === 'C-001' ? 'MAVRO vendor' : 'Client vendor', D.date(o[5]), D.date(o[6]), A.daysCell(D.days(o[5]), 5, 10), D.date(o[3]), A.dot(o[4]), o[9], A.btn('Update', 'bgv', { app: o[0] })]; } }) },
+        { t: 'Joinings & closure', html: A.grid({ cols: [{ h: 'Candidate', html: 1 }, { h: 'Client' }, { h: 'DOJ' }, { h: 'Joining status', html: 1 }, { h: 'Closure reason' }, { h: 'Reason side', html: 1 }, { h: 'Client confirmed', html: 1 }, { h: '', w: '80px', html: 1 }], rows: D.offers, map: function (o) { var x = row(o), dec = /Declined/.test(o[8]), j = o[8] === 'Joined'; return [A.candLink(x.c[0]), A.clientName(x.r[1]), D.date(o[3]), A.dot(o[8]), j ? 'Position filled by MAVRO' : dec ? 'Candidate took counter-offer' : '—', j ? A.pill('Closed won') : dec ? A.pill('Candidate side', 'err') : '—', A.dot(j ? 'Yes' : 'Pending'), A.btn('Update', 'closure', { app: o[0] })]; } }) }
+      ])
+  });
+})();
+</script>
+</body>
+</html>

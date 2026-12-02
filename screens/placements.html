@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAVRO ATS</title><link rel="stylesheet" href="../assets/css/erp.css"><link rel="stylesheet" href="../assets/css/ats.css"></head>
+<body>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ats.js"></script>
+<script>
+(function () {
+  var D = AD;
+  var poUse = function (p) { return p[3] ? Math.round(p[7] / p[3] * 100) : 0; };
+  A.page({
+    code: 'ATS 15', title: 'Freelancer placements', crumb: 'Freelancer placements · client POs', meta: 'No deployment without a released PO · renewal alert 30 days before PO end',
+    actions: [{ label: 'Add timesheet', on: 'timesheet' }, { label: 'Add PO', on: 'po', pri: 1 }],
+    body: '<section class="panel">' + A.summary([['Active freelancers', D.placements.length], ['Monthly billing', '₹' + D.inr(D.placements.reduce(function (n, p) { return n + (p[8] === 'hour' ? p[6] * 168 : p[6]); }, 0))], ['Monthly margin', '₹' + D.inr(D.placements.reduce(function (n, p) { return n + (p[8] === 'hour' ? (p[6] - p[7]) * 168 : p[6] - p[7]); }, 0))], ['POs active', D.by(D.pos, 8, 'Active').length], ['Renewal due', D.by(D.pos, 8, 'Renewal due').length], ['Awaiting PO', D.by(D.pos, 8, 'Awaiting PO').length, 1]]) + '</section>' +
+      A.tabs([
+        { t: 'Placements', n: D.placements.length, html: A.grid({ cols: [{ h: 'Placement', w: '90px', mono: 1 }, { h: 'Freelancer', html: 1 }, { h: 'Client' }, { h: 'Requirement', html: 1 }, { h: 'Start', w: '100px' }, { h: 'End', w: '100px' }, { h: 'Bill rate', num: 1 }, { h: 'Pay rate', num: 1 }, { h: 'Margin', num: 1 }, { h: 'PO', mono: 1 }, { h: 'Last timesheet', html: 1 }, { h: 'Status', html: 1 }], rows: D.placements, map: function (p) { var ts = D.timesheets.filter(function (t) { return t[1] === p[0]; })[0]; return [p[0], A.candLink(p[1]), A.clientName(p[3]), A.reqLink(p[2]), D.date(p[4]), D.date(p[5]), '₹' + D.inr(p[6]) + '/' + p[8], '₹' + D.inr(p[7]), Math.round((p[6] - p[7]) / p[6] * 100) + '%', p[9], ts ? A.dot(ts[2] + ' · ' + ts[4]) : '—', A.dot(p[10])]; } }) },
+        { t: 'Client POs', n: D.pos.length, html: A.grid({ cols: [{ h: 'PO number', mono: 1 }, { h: 'Client' }, { h: 'Requirement', html: 1 }, { h: 'PO released', w: '104px' }, { h: 'Valid from', w: '100px' }, { h: 'Valid to', w: '100px' }, { h: 'PO value', num: 1 }, { h: 'Billed', num: 1 }, { h: 'Used', num: 1 }, { h: 'Status', html: 1 }, { h: '', w: '70px', html: 1 }], rows: D.pos, map: function (p) { return [p[0], A.clientName(p[1]), A.reqLink(p[2]), D.date(p[6]), D.date(p[4]), D.date(p[5]), p[3] ? '₹' + D.inr(p[3]) : '—', '₹' + D.inr(p[7]), poUse(p) + '%', A.dot(p[8]), A.btn('Edit', 'po')]; } }) + '<div class="hint warn">KL/PO/26/1184 ends 12-Jan-2027 · renewal asked from Sunita Arora on 01-Dec · PO-TCS-2612 for the second DevOps position not yet released by Tessera.</div>' },
+        { t: 'Invoices', html: A.grid({ cols: [{ h: 'Invoice', mono: 1 }, { h: 'Client' }, { h: 'PO', mono: 1 }, { h: 'Period' }, { h: 'Timesheets' }, { h: 'Amount', num: 1 }, { h: 'Status', html: 1 }, { h: 'PDF', html: 1 }], rows: [['INV-26-0118', 'Tessera Cloud Systems', 'PO-TCS-2609', 'Oct-2026', 'TS-26-1001 · TS-26-1002', '₹' + D.inr((176 + 172) * 1200 * 1.18), A.dot('Approved'), '<a href="../PDF/Invoice_INV-26-0118.pdf" target="_blank">Open</a>'], ['INV-26-0119', 'Kestrel Logistics Ltd', 'KL/PO/26/1184', 'Oct-2026', 'TS-26-1003', '₹' + D.inr(160000 * 14 / 21 * 1.18), A.dot('Submitted'), '—']] }) }
+      ])
+  });
+})();
+</script>
+</body>
+</html>

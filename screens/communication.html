@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAVRO ATS</title><link rel="stylesheet" href="../assets/css/erp.css"><link rel="stylesheet" href="../assets/css/ats.css"></head>
+<body>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ats.js"></script>
+<script>
+(function () {
+  var D = AD;
+  var rows = D.comms.slice().sort(function (x, y) { return x[0] < y[0] ? 1 : -1; });
+  A.page({
+    code: 'ATS 17', title: 'Communication log', meta: 'What we told the client and what we told the candidate · one entry per conversation · shows on the candidate and requirement too',
+    actions: [{ label: 'Told client', on: 'comm', ctx: { party: 'Client' } }, { label: 'Told candidate', on: 'comm', ctx: { party: 'Candidate' }, pri: 1 }],
+    body: '<section class="panel">' + A.summary([['Entries this week', rows.filter(function (m) { return m[0] >= '2026-11-26'; }).length], ['Told client', D.by(D.comms, 1, 'Client').length], ['Told candidate', D.by(D.comms, 1, 'Candidate').length], ['Follow-ups due', 3], ['Candidates without update > 5 days', 2, 1]]) + '</section>' +
+      '<div class="split" style="grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr)"><section class="panel" style="display:flex;flex-direction:column;min-height:0">' + A.listBar({ ph: 'Candidate, contact or what was said', filters: [{ l: 'Told', opts: ['Client', 'Candidate'] }, { l: 'Channel', opts: ['Call', 'Email', 'WhatsApp'] }, { l: 'By', opts: D.recruiters }] }) +
+      A.grid({ cols: [{ h: 'When', w: '128px' }, { h: 'Told', w: '96px', html: 1 }, { h: 'Contact', w: '120px' }, { h: 'Channel', w: '84px' }, { h: 'Candidate', w: '130px', html: 1 }, { h: 'Requirement', w: '106px', html: 1 }, { h: 'What was said' }, { h: 'By', w: '70px' }],
+        rows: rows, map: function (m) { return [D.dateShort(m[0].slice(0, 10)) + ' ' + m[0].slice(11), A.pill(m[1], m[1] === 'Client' ? 'info' : 'ok'), m[2], m[3], A.candLink(m[4]), A.reqLink(m[5]), A.esc(m[6]), m[7]]; } }) + '</section>' +
+      '<section class="panel" style="display:flex;flex-direction:column;min-height:0"><div class="sec">Conversation · Pooja Iyer <span class="n">REQ-26-0141</span></div><div class="cl">' + D.comms.filter(function (m) { return m[4] === 'CAN-26-0398'; }).concat([['2026-11-22 15:30', 'Candidate', 'Pooja Iyer', 'Email', 'CAN-26-0398', 'REQ-26-0141', 'Offer shared · ₹23.5 LPA · DOJ 08-Dec subject to client BGV.', 'Lalit'], ['2026-11-21 18:00', 'Client', 'Ramesh Iyer', 'Email', 'CAN-26-0398', 'REQ-26-0141', 'Candidate accepted ₹23.5 LPA with ₹50,000 joining bonus; please release the offer.', 'Lalit']]).sort(function (x, y) { return x[0] > y[0] ? 1 : -1; }).map(function (m) { return '<div class="msgc ' + (m[1] === 'Client' ? 'client' : 'cand') + '"><div class="mh"><b>Told ' + m[1].toLowerCase() + ' · ' + A.esc(m[2]) + '</b><span>' + m[3] + '</span><span>' + D.dateShort(m[0].slice(0, 10)) + ' ' + m[0].slice(11) + '</span></div>' + A.esc(m[6]) + '</div>'; }).join('') + '</div></section></div>',
+    after: function () { A.bindList({ filters: [{ col: 1 }, { col: 3 }, { col: 7 }], count: function (v) { return v.length + ' entries'; } }); }
+  });
+})();
+</script>
+</body>
+</html>

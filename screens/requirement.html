@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAVRO ATS</title><link rel="stylesheet" href="../assets/css/erp.css"><link rel="stylesheet" href="../assets/css/ats.css"></head>
+<body>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ats.js"></script>
+<script>
+(function () {
+  var D = AD;
+  var r = D.req(A.q('id') || 'REQ-26-0141'), c = D.client(r[1]), apps = D.by(D.apps, 2, r[0]);
+  var NEXT = { 'Sourced': ['Screening call', 'screen'], 'Screened': ['Submit to client', 'submit'], 'Submitted': ['Client feedback', 'feedback'], 'Client Shortlisted': ['Schedule interview', 'schedule'], 'Interview': ['Final decision', 'decision'], 'Selected': ['Create offer', 'offer'], 'Offered': ['BGV / onboarding', 'bgv'], 'Joined': ['Closure', 'closure'], 'Rejected': ['Log communication', 'comm'] };
+  var cols = D.stages.concat(['Rejected']);
+  var card = function (a) { var cd = D.cand(a[1]), s = D.subStatus(a); return '<div class="kc" data-modal="preview" data-ctx=\'{"cand":"' + cd[0] + '"}\'><b>' + A.esc(cd[1]) + '</b><div class="m">' + cd[5] + ' yrs · ' + A.esc(cd[9]) + ' · ' + A.esc(cd[11]) + ' · ' + A.esc(a[5]) + '</div><div class="s">' + A.dot(a[3] === 'Submitted' && s ? s.s + ' · ' + s.d + 'd' : a[4]) + '</div></div>'; };
+  var kb = '<div class="kb">' + cols.map(function (s) { var l = apps.filter(function (a) { return a[3] === s; }); return '<div class="kcol"><h3>' + (s === 'Rejected' ? 'Rejected / dropped' : s) + '<span>' + l.length + '</span></h3><div class="kcards">' + l.map(card).join('') + '</div></div>'; }).join('') + '</div>';
+  var cl = D.reqClosure[r[0]];
+  var comms = D.comms.filter(function (m) { return m[5] === r[0]; });
+  A.page({
+    code: 'ATS 8', title: r[2], no: r[0], chip: [r[14]], crumb: 'Requirement detail · pipeline', ctx: { req: r[0] },
+    meta: A.clientName(r[1]) + ' · ' + r[3] + ' · received ' + D.date(r[15]) + ' · day ' + D.days(r[15]) + ' · target ' + D.date(r[16]),
+    actions: [{ label: 'Edit', href: 'requirement-new.html' }, { label: 'Publish job', on: 'publish' }, { label: 'Add from database', on: 'match' }, { label: 'Submit to client', on: 'submit', pri: 1 }],
+    body: '<section class="panel">' + A.groups([
+        { g: 'Client', fs: [{ l: 'Client', ro: 1, v: c[1], w: 2 }, { l: 'SPOC', ro: 1, v: c[5] }, { l: 'Hiring for', ro: 1, v: r[3] === 'Internal' ? 'MAVRO internal' : 'Client' }] },
+        { g: 'Position', fs: [{ l: 'Positions', ro: 1, v: r[5] + ' of ' + r[4] + ' filled' }, { l: 'Experience', ro: 1, v: r[6] }, { l: 'Skills', ro: 1, v: r[7], w: 2 }] },
+        { g: 'Budget & place', fs: [{ l: 'Budget', ro: 1, v: D.fmtBudget(r) }, { l: r[3] === 'Contract' ? 'Bill / pay' : 'Fee', ro: 1, v: r[3] === 'Contract' ? '₹' + D.inr(r[17]) + ' / ₹' + D.inr(r[18]) : '8.33% of CTC' }, { l: 'Location', ro: 1, v: r[10] }, { l: 'Mode', ro: 1, v: r[11] }] },
+        { g: 'Team & dates', fs: [{ l: 'Recruiters', ro: 1, v: r[12] }, { l: 'Priority', ro: 1, v: r[13] }, { l: 'Received', ro: 1, v: D.date(r[15]) }, { l: 'Target', ro: 1, v: D.date(r[16]) }] }
+      ]) + '</section>' +
+      A.tabs([
+        { t: 'Pipeline', n: apps.length, html: kb },
+        { t: 'List', html: A.grid({ cols: [{ h: 'Candidate', html: 1 }, { h: 'Stage', w: '130px' }, { h: 'Status', html: 1 }, { h: 'Recruiter', w: '90px' }, { h: 'Source', w: '90px' }, { h: 'Submitted', w: '100px' }, { h: 'Updated', w: '100px' }, { h: 'Next action', w: '170px', html: 1 }],
+          rows: apps, map: function (a) { var cd = D.cand(a[1]), n = NEXT[a[3]]; return [A.candLink(a[1]), a[3], A.dot(a[4]), a[5], cd[11], D.date(a[7]), D.date(a[6]), A.btn(n[0], n[1], { app: a[0], cand: a[1], req: r[0] })]; } }) },
+        { t: 'Postings', html: A.grid({ cols: [{ h: 'Channel' }, { h: 'Posted on' }, { h: 'Expires' }, { h: 'Views', num: 1 }, { h: 'Applies', num: 1 }, { h: 'Moved to pipeline', num: 1 }, { h: 'Status', html: 1 }], rows: [['Naukri', '05-Nov-2026', '05-Dec-2026', 1840, 46, 4, A.dot('Active')], ['LinkedIn', '05-Nov-2026', '05-Dec-2026', 2210, 31, 3, A.dot('Active')], ['MAVRO career site', '05-Nov-2026', '31-Dec-2026', 320, 6, 0, A.dot('Active')], ['Employee referral', '06-Nov-2026', '—', '—', 3, 1, A.dot('Active')], ['WhatsApp · Java Bengaluru group', '07-Nov-2026', '—', '—', 5, 1, A.dot('Done')]] }) },
+        { t: 'Activity', html: '<ul class="tl">' + [['2026-12-01 17:40', 'Interview scheduled · Karan Malhotra · L2 03-Dec 15:00', 'Shikha'], ['2026-12-01 09:10', 'Vikram Sethi auto-closed · no client response in 7 days', 'System'], ['2026-12-01 08:55', 'Meera Pillai joined · 1 of 3 filled', 'Shikha'], ['2026-11-29 12:20', 'Pooja Iyer · onboarding on hold · client BGV', 'Lalit'], ['2026-11-27 16:30', 'Ananya Rao submitted to client', 'Lalit'], ['2026-11-26 10:45', 'Imran Shaikh · Candidate No-Show at L1', 'Lalit'], ['2026-11-05 11:00', 'Posted on Naukri, LinkedIn and career site', 'Shikha'], ['2026-11-04 15:20', 'Requirement received from Ramesh Iyer by email · confirmed 3 positions, target 20-Dec', 'Rohit']].map(function (t) { return '<li><time>' + D.date(t[0].slice(0, 10)) + ' ' + t[0].slice(11) + ' · ' + t[2] + '</time>' + A.esc(t[1]) + '</li>'; }).join('') + '</ul>' },
+        { t: 'Communication', n: comms.length, html: '<div class="cl">' + comms.map(function (m) { return '<div class="msgc ' + (m[1] === 'Client' ? 'client' : 'cand') + '"><div class="mh"><b>Told ' + m[1].toLowerCase() + ' · ' + A.esc(m[2]) + '</b><span>' + m[3] + '</span><span>' + D.date(m[0].slice(0, 10)) + ' ' + m[0].slice(11) + '</span><span>by ' + m[7] + '</span></div>' + A.esc(m[6]) + '</div>'; }).join('') + '</div>' },
+        { t: 'Closure', html: cl ? A.kv([['Closed on', D.date(cl[2])], ['Reason', D.one(D.closure, cl[0])[1], 1], ['Reason side', cl[1], 1], ['Remark', cl[3]]]) : '<div class="hint" style="margin-top:14px">Open · ' + (r[4] - r[5]) + ' of ' + r[4] + ' positions to fill. Close when the required candidates have joined and the client confirms closure; the reason and its side (client, candidate or MAVRO) are recorded.</div><div style="padding:0 16px">' + A.btn('Close requirement', 'closure', { app: apps[0] ? apps[0][0] : 'APP-1049' }) + '</div>' }
+      ])
+  });
+})();
+</script>
+</body>
+</html>

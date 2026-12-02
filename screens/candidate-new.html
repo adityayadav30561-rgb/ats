@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAVRO ATS</title><link rel="stylesheet" href="../assets/css/erp.css"><link rel="stylesheet" href="../assets/css/ats.css"></head>
+<body>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ats.js"></script>
+<script>
+(function () {
+  var D = AD;
+  A.page({
+    code: 'ATS 10', title: 'Add candidate', no: 'CAN-26-0434', chip: ['Parsed · review', 'warn'], crumb: 'Add candidate · resume parse', flow: ['Upload resume', 'Review parsed fields', 'Duplicate check', 'Saved'], at: 1,
+    meta: 'Resume parsed into fields · check every field · source and sourced-by are needed for recruiter and channel reports',
+    actions: [{ label: 'Save & screening call', on: function () { A.open('screen', { cand: 'CAN-26-0430' }); } }, { label: 'Save candidate', pri: 1, on: function () { A.msg('CAN-26-0434 saved · Harish Rao · source Naukri · sourced by ' + A.user().name, 'ok'); } }],
+    body: '<div class="split">' +
+      '<section class="panel" style="display:flex;flex-direction:column"><div class="sec">Resume <span class="n">Harish_Rao_Java.pdf · 2 pages</span><span class="sp"></span><label class="btn">Replace<input type="file" hidden></label></div><div class="resume"><h2 style="margin:0;font-size:18px">Harish Rao</h2><p class="muted">Bengaluru · +91 99450 81234 · harish.rao@mail.example · linkedin.com/in/harishrao-dev</p>' +
+      '<h3>Summary</h3><p>Java developer with 6 years in payments and lending platforms. Builds Spring Boot microservices on AWS; leads code reviews for a team of four.</p>' +
+      '<h3>Experience</h3><p><b>Senior Software Engineer · Paylane Technologies</b> · Mar 2023 – present</p><ul><li>Payment routing services in Java 17 / Spring Boot, 4k TPS</li><li>Moved batch settlements to Kafka streams; cut T+1 delays by 40%</li></ul><p><b>Software Engineer · Lendwise</b> · Jul 2020 – Feb 2023</p><ul><li>Loan origination APIs, PostgreSQL, Docker on AWS ECS</li></ul>' +
+      '<h3>Skills</h3><p>Java 17 · Spring Boot · Microservices · Kafka · AWS (ECS, Lambda) · PostgreSQL · Docker · JUnit</p><h3>Education</h3><p>B.E. Computer Science · RV College of Engineering · 2020</p></div></section>' +
+      '<section class="panel" style="overflow:auto">' + A.groups([{ g: 'Parsed from resume', cols: 2, fs: [{ l: 'Full name', v: 'Harish Rao', req: 1 }, { l: 'Phone', v: '+91 99450 81234', req: 1, mono: 1 }, { l: 'Email', v: 'harish.rao@mail.example', req: 1, w: 2 }, { l: 'Current city', v: 'Bengaluru', req: 1 }, { l: 'Total experience (yrs)', type: 'num', v: '6', req: 1 }, { l: 'Current company', v: 'Paylane Technologies' }, { l: 'Designation', v: 'Senior Software Engineer' }, { l: 'Skills', v: 'Java 17 · Spring Boot · Microservices · Kafka · AWS', w: 2 }, { l: 'Highest qualification', v: 'B.E. Computer Science · 2020', w: 2 }] }]) +
+      A.groups([{ g: 'Recruiter adds', cols: 2, fs: [{ l: 'Source', opts: D.sources, v: 'Naukri', req: 1 }, { l: 'Sourced by', opts: D.recruiters, v: A.user().name, req: 1 }, { l: 'Engagement', type: 'radio', opts: ['Permanent', 'Freelance', 'Both'], v: 'Permanent', req: 1, w: 2 }, { l: 'Current CTC (₹)', type: 'num', v: '1900000' }, { l: 'Expected CTC (₹)', type: 'num', v: '2300000' }, { l: 'Notice period', opts: ['Immediate', '15 days', '30 days', '45 days', '60 days', '90 days'], v: '60 days', req: 1 }, { l: 'Interest', opts: ['Interested', 'Passive', 'Not looking'], v: 'Interested' }, { l: 'Add to requirement', opts: D.reqs.filter(function (r) { return r[14] === 'Open'; }).map(function (r) { return r[0] + ' · ' + r[2]; }), v: 'REQ-26-0141 · Senior Java Developer', w: 2 }, { l: 'Consent to share profile', type: 'radio', opts: ['Yes · recorded on call', 'Pending'], v: 'Yes · recorded on call', w: 2 }] }]) +
+      '<div class="sec">Duplicate check</div>' + A.grid({ fit: 1, cols: [{ h: 'Checked on' }, { h: 'Result', html: 1 }], rows: [['Phone +91 99450 81234', A.dot('No match')], ['Email harish.rao@mail.example', A.dot('No match')], ['Name + company', A.dot('No match')]] }) + '</section></div>'
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAVRO ATS</title><link rel="stylesheet" href="../assets/css/erp.css"><link rel="stylesheet" href="../assets/css/ats.css"></head>
+<body>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ats.js"></script>
+<script>
+(function () {
+  var D = AD;
+  A.page({
+    code: 'ATS 4', title: 'Clients', meta: 'MAVRO\'s own hiring runs as the client "MAVRO · Internal" · same pipeline, same reports',
+    actions: [{ label: 'Add client', on: 'client', pri: 1 }],
+    body: '<section class="panel fill">' + A.listBar({ ph: 'Client, SPOC, city or industry', filters: [{ l: 'Type', col: 2, opts: ['Client', 'Internal'] }, { l: 'Account manager', col: 7, opts: ['Rohit', 'Kavita'] }, { l: 'Status', col: 8, opts: ['Active', 'On hold'] }] }) +
+      A.grid({ cols: [{ h: 'Code', w: '80px', mono: 1 }, { h: 'Client', html: 1 }, { h: 'Type', w: '80px' }, { h: 'Industry', w: '100px' }, { h: 'City', w: '100px' }, { h: 'SPOC' }, { h: 'Open reqs', w: '90px', num: 1 }, { h: 'Account manager', w: '130px' }, { h: 'Status', w: '100px', html: 1 }, { h: 'Commercials', w: '190px' }],
+        rows: D.clients, href: function (c) { return 'client.html?id=' + c[0]; },
+        map: function (c) { return [c[0], A.link(c[1], 'client.html?id=' + c[0]), c[2], c[3], c[4], c[5], D.reqs.filter(function (r) { return r[1] === c[0] && r[14] === 'Open'; }).length, c[8], A.dot(c[9]), c[10]]; } }) + '</section>',
+    after: function () { A.bindList({ filters: [{ col: 2 }, { col: 7 }, { col: 8 }], count: function (v) { return v.length + ' clients'; } }); }
+  });
+})();
+</script>
+</body>
+</html>

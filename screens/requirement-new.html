@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAVRO ATS</title><link rel="stylesheet" href="../assets/css/erp.css"><link rel="stylesheet" href="../assets/css/ats.css"></head>
+<body>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ats.js"></script>
+<script>
+(function () {
+  var D = AD;
+  var cl = A.q('client') || 'C-014';
+  A.page({
+    code: 'ATS 7', title: 'New requirement', no: 'REQ-26-0153', chip: ['Draft', 'draft'], flow: ['Draft', 'Confirmed with client', 'Open', 'Filled / Closed'], at: 0, crumb: 'Create / edit requirement',
+    meta: 'Client requirement or MAVRO internal opening · confirm requirement and timeline with the client before opening',
+    actions: [{ label: 'Save draft', on: function () { A.msg('Draft saved', 'ok'); } }, { label: 'Confirm & open', pri: 1, on: function () { A.confirm('Open requirement', 'Requirement confirmed with the client on ' + D.date(D.today) + '. Open it and notify Shikha and Lalit?', function () { location.href = 'requirement.html?id=REQ-26-0141'; }); } }],
+    body: '<section class="panel">' + A.groups([
+        { g: 'Client', fs: [{ l: 'Client', opts: D.clients.map(function (c) { return c[1]; }), v: D.client(cl)[1], req: 1, w: 2 }, { l: 'Hiring for', type: 'radio', opts: ['Client', 'MAVRO internal'], v: 'Client', w: 2 }, { l: 'Client SPOC', v: D.client(cl)[5], w: 2 }, { l: 'Received on', type: 'date', v: D.today, req: 1 }, { l: 'Received via', opts: ['Email', 'Call', 'Client portal', 'Meeting'], v: 'Email' }] },
+        { g: 'Position', fs: [{ l: 'Job title', v: 'Java Tech Lead', req: 1, w: 2 }, { l: 'Positions', type: 'num', v: '2', req: 1 }, { l: 'Engagement', opts: ['Permanent', 'Contract', 'Freelance'], v: 'Permanent', req: 1 }, { l: 'Experience', v: '8–12 yrs', req: 1 }, { l: 'Qualification', v: 'B.E. / B.Tech / MCA' }] },
+        { g: 'Budget & place', fs: [{ l: 'Budget', type: 'num', v: '3500000', req: 1 }, { l: 'Unit', opts: ['CTC per year', 'per hour', 'per day', 'per month'], v: 'CTC per year' }, { l: 'Bill rate (contract)', type: 'num' }, { l: 'Pay rate (contract)', type: 'num' }, { l: 'Location', v: 'Bengaluru', req: 1 }, { l: 'Work mode', opts: ['Office', 'Hybrid', 'Remote'], v: 'Hybrid' }] },
+        { g: 'Team & timeline', fs: [{ l: 'Recruiters', type: 'check', opts: D.recruiters, v: ['Shikha', 'Lalit'], req: 1, w: 2 }, { l: 'Priority', opts: ['High', 'Medium', 'Low'], v: 'High', req: 1 }, { l: 'Target date', type: 'date', v: '2027-01-15', req: 1 }, { l: 'Max notice', opts: ['Immediate', '30 days', '60 days', '90 days'], v: '60 days' }, { l: 'Interview rounds', v: 'L1 Tech · L2 Tech · HR' }] }
+      ]) + '</section>' +
+      A.tabs([
+        { t: 'Skills & job description', html: A.form([{ l: 'Must-have skills', v: 'Java 17 · Spring Boot · Microservices · AWS · Team lead', req: 1, w: 2 }, { l: 'Good-to-have', v: 'Kafka · Kubernetes · Fintech domain', w: 2 }, { l: 'Job description', type: 'textarea', full: 1, v: 'Lead a team of 5 engineers building payment microservices. Own design reviews, code quality and delivery. Hybrid, 3 days a week from the Bengaluru office.' }, { l: 'JD file', type: 'file', w: 2 }, { l: 'Exclusions', v: 'No profiles from Zentrix Software (client partner)', w: 2 }], 4) },
+        { t: 'Screening questions', html: A.grid({ add: 1, cols: [{ h: 'Question' }, { h: 'Type', w: '140px' }, { h: 'Knock-out', w: '100px' }], rows: [['Years of hands-on Java 17 / Spring Boot?', 'Number', 'Below 6'], ['Have you led a team of 4 or more?', 'Yes / No', 'No'], ['Current notice period?', 'Choice', 'Over 60 days'], ['Open to hybrid in Bengaluru?', 'Yes / No', 'No']] }) },
+        { t: 'Commercials', html: A.form([{ l: 'Fee model', opts: ['8.33% of CTC', '7.5% of CTC', 'Fixed fee', 'Rate card'], v: '8.33% of CTC' }, { l: 'Expected fee', ro: 1, v: '₹' + D.inr(3500000 * 0.0833) + ' per hire' }, { l: 'Replacement guarantee', opts: ['60 days', '90 days'], v: '90 days' }, { l: 'Payment terms', opts: ['30 days', '45 days'], v: '45 days' }], 4) }
+      ])
+  });
+})();
+</script>
+</body>
+</html>
