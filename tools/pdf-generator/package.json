@@ -1,0 +1,8 @@
+{
+  "name": "mavro-ats-pdf-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Builds the MAVRO ATS PDFs in ../../PDF from ../../assets/js/data.js",
+  "scripts": { "pdf": "node generate.js" },
+  "dependencies": { "jspdf": "4.2.1", "jspdf-autotable": "5.0.9", "qrcode": "1.5.4" }
+}
