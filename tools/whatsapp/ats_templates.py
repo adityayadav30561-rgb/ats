@@ -155,7 +155,9 @@ for col in range(1, 9):
     for row in range(1, ws.max_row + 1):
         src_c = ref.cell(row=1 if row == 1 else 2, column=col); c = ws.cell(row=row, column=col)
         c.font = copy(src_c.font); c.fill = copy(src_c.fill); c.alignment = copy(src_c.alignment); c.border = copy(src_c.border); c.number_format = src_c.number_format
-for k, d in ref.column_dimensions.items(): ws.column_dimensions[k].width = d.width
+from openpyxl.utils import get_column_letter
+for k, d in ref.column_dimensions.items():
+    for i in range(d.min or 1, (d.max or d.min or 1) + 1): ws.column_dimensions[get_column_letter(i)].width = d.width
 ws.freeze_panes = ref.freeze_panes; ws.auto_filter.ref = 'A1:H%d' % ws.max_row
 wb.save(out)
 print(len(R), 'templates ·', wb.sheetnames)
