@@ -2,6 +2,7 @@
 Usage: python3 -I ats_templates.py <in.xlsx> <out.xlsx>
 Each sample message is built from its template, so the two always match."""
 import re, sys, openpyxl
+from copy import copy
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 
 SIGN = 'Sign in to Mavro to view the details.'
@@ -142,26 +143,19 @@ wb = openpyxl.load_workbook(src)
 if 'ATS Template' in wb.sheetnames: del wb['ATS Template']
 ws = wb.create_sheet('ATS Template', index=wb.sheetnames.index('Recruitment') + 1)
 ref = wb['Recruitment']
-head = ['Row #', 'Flow', 'Step', 'When it is sent (ATS action)', 'Send To', 'Sample Message', 'WhatsApp Template (for Meta)', 'Variables', 'Template name', 'Category', 'Notes']
-ws.append(head)
+ws.append([c.value for c in ref[1]])
 names = set()
 for r in R:
     step, flow, st, when, to, name, cat, tpl, vars_, note = r
-    check(tpl, len(vars_)); assert name not in names and re.fullmatch(r'[a-z0-9_]+', name), name; names.add(name)
+    check(tpl, len(vars_)); assert name not in names; names.add(name)
     sample = re.sub(r'\{\{(\d+)\}\}', lambda m: vars_[int(m.group(1)) - 1][1], tpl)
-    ws.append([step, 'Recruitment · ' + flow, st, when, to, sample, tpl, ', '.join('%d %s' % (i + 1, v[0]) for i, v in enumerate(vars_)), name, cat, note])
-h, b = ref['A1'], ref['A2']
-for c in ws[1]:
-    c.font = h.font.copy(); c.fill = h.fill.copy(); c.alignment = h.alignment.copy(); c.border = h.border.copy()
-for row in ws.iter_rows(min_row=2):
-    for c in row:
-        c.font = b.font.copy(); c.alignment = Alignment(wrap_text=True, vertical='top'); c.border = b.border.copy()
-for col, w in zip('ABCDEFGHIJK', [8, 24, 30, 36, 22, 60, 60, 34, 30, 11, 34]): ws.column_dimensions[col].width = w
-ws.freeze_panes = 'A2'; ws.auto_filter.ref = 'A1:K%d' % ws.max_row
-mr = wb['Meta Rules']
-extra = ['ATS Template: candidate messages go only to candidates who agreed to WhatsApp updates (recorded on the screening call).', 'ATS Template: no salary, CTC or rejection reasons in WhatsApp messages; these stay in email and in Mavro.', 'ATS Template: register each row under its Template name; all ATS templates are Utility.']
-have = [c.value for c in mr['A']]
-for e in extra:
-    if e not in have: mr.append([e]); mr.cell(row=mr.max_row, column=1).font = mr['A3'].font.copy(); mr.cell(row=mr.max_row, column=1).alignment = Alignment(wrap_text=True, vertical='top')
+    notes = ('Sent automatically ' + when[11:] if when.startswith('Automatic: ') else 'Sent when: ' + when) + '.' + (' ' + note if note else '')
+    ws.append([step, flow, st, to, sample, tpl, ', '.join('%d %s' % (i + 1, v[0]) for i, v in enumerate(vars_)), notes])
+for col in range(1, 9):
+    for row in range(1, ws.max_row + 1):
+        src_c = ref.cell(row=1 if row == 1 else 2, column=col); c = ws.cell(row=row, column=col)
+        c.font = copy(src_c.font); c.fill = copy(src_c.fill); c.alignment = copy(src_c.alignment); c.border = copy(src_c.border); c.number_format = src_c.number_format
+for k, d in ref.column_dimensions.items(): ws.column_dimensions[k].width = d.width
+ws.freeze_panes = ref.freeze_panes; ws.auto_filter.ref = 'A1:H%d' % ws.max_row
 wb.save(out)
 print(len(R), 'templates ·', wb.sheetnames)
